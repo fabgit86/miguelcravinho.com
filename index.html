@@ -90,6 +90,9 @@ section{scroll-margin-top:80px}
 .filters button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
 .proj{border:1.5px solid var(--ink);border-radius:var(--r-lg);padding:28px;margin-bottom:22px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:36px;transition:opacity .35s,transform .35s}
 .proj.hide{display:none}
+.group{font-weight:800;font-size:clamp(26px,3vw,36px);letter-spacing:-.035em;line-height:1;margin:44px 0 18px}
+.work .head+.group{margin-top:0}
+.group.hide{display:none}
 .proj.c-butter{background:var(--butter)}.proj.c-sky{background:var(--sky)}.proj.c-lilac{background:var(--lilac)}.proj.c-paper{background:#fff}
 .proj .cover{border-radius:var(--r-sm);overflow:hidden;border:1.5px solid var(--ink);aspect-ratio:16/9;background:#ddd}
 .proj .cover img{width:100%;height:100%;object-fit:cover;transition:transform .8s}
@@ -269,6 +272,19 @@ a.copy{text-decoration:none}
       </div>
     </div>
 
+    <h3 class="group">Film</h3>
+    <article class="proj c-paper" data-tags="film">
+      <div>
+        <div class="cover"><img loading="lazy" src="https://i.ytimg.com/vi/shOiXNwqPS8/maxresdefault.jpg" alt="Killer Sofa film still"></div>
+        <h3>Killer Sofa</h3>
+        <div class="meta"><span class="chip k">Supervising Sound Editor</span><span class="chip">Sound Designer</span><span class="chip">Mixer</span><span class="chip">Mad Kiwi Films</span><span class="chip">Feature film, 2019</span></div>
+        <p>A comedy horror feature from New Zealand, directed by Bernie Rao, about a killer reclining chair that falls for a young woman and starts committing crimes of passion. I supervised the sound edit, designed the sound and mixed the film.</p>
+        <div class="links"><a class="btn" href="https://www.youtube.com/watch?v=shOiXNwqPS8" target="_blank" rel="noopener">Watch on YouTube</a></div>
+      </div>
+      <div class="vids"><button class="vthumb" data-yt="shOiXNwqPS8"><span class="cap">Trailer</span></button></div>
+    </article>
+
+    <h3 class="group">Games</h3>
     <article class="proj c-sky" data-tags="unreal">
       <div>
         <div class="cover"><img loading="lazy" src="https://static.wixstatic.com/media/aad2f3_00859a988d704974b544f1d4de7377d5~mv2.jpg/v1/fill/w_1000,h_563,al_c,q_85/omeda.jpg" alt="Predecessor by Omeda Studios"></div>
@@ -298,16 +314,6 @@ a.copy{text-decoration:none}
         <div class="links"><a class="btn solid" href="https://store.steampowered.com/app/3373500/Scavland/" target="_blank" rel="noopener">Play on Steam</a></div>
       </div>
       <div class="vids"><button class="vthumb" data-yt="TvlRLE70NnY"><span class="cap">Scavland trailer</span></button></div>
-    </article>
-    <article class="proj c-paper" data-tags="film">
-      <div>
-        <div class="cover"><img loading="lazy" src="https://i.ytimg.com/vi/shOiXNwqPS8/maxresdefault.jpg" alt="Killer Sofa film still"></div>
-        <h3>Killer Sofa</h3>
-        <div class="meta"><span class="chip k">Supervising Sound Editor</span><span class="chip">Sound Designer</span><span class="chip">Mixer</span><span class="chip">Mad Kiwi Films</span><span class="chip">Feature film, 2019</span></div>
-        <p>A comedy horror feature from New Zealand, directed by Bernie Rao, about a killer reclining chair that falls for a young woman and starts committing crimes of passion. I supervised the sound edit, designed the sound and mixed the film.</p>
-        <div class="links"><a class="btn" href="https://www.youtube.com/watch?v=shOiXNwqPS8" target="_blank" rel="noopener">Watch on YouTube</a></div>
-      </div>
-      <div class="vids"><button class="vthumb" data-yt="shOiXNwqPS8"><span class="cap">Trailer</span></button></div>
     </article>
   </div>
 </section>
@@ -465,6 +471,7 @@ draw();
 $$('.filters button').forEach(b=>b.addEventListener('click',()=>{
   $$('.filters button').forEach(x=>x.setAttribute('aria-pressed',x===b));
   const f=b.dataset.f;$$('.proj').forEach(p=>p.classList.toggle('hide',f!=='all'&&!p.dataset.tags.includes(f)));
+  $$('.group').forEach(g=>{let n=g.nextElementSibling,any=false;while(n&&n.classList.contains('proj')){if(!n.classList.contains('hide'))any=true;n=n.nextElementSibling}g.classList.toggle('hide',!any)});
 }));
 
 /* ---------- lazy YouTube ---------- */
