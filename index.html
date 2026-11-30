@@ -320,7 +320,7 @@ a.copy{text-decoration:none}
         <p>I'm responsible for the complete audio experience: designing and implementing every sound effect and the music, covering weapon systems, adaptive ambiences, looting, UI feedback, creature audio and music integration.</p>
         <div class="links"><a class="btn solid" href="https://store.steampowered.com/app/3373500/Scavland/" target="_blank" rel="noopener">Play on Steam</a></div>
       </div>
-      <div class="vids"><button class="vthumb" data-yt="TvlRLE70NnY"><span class="cap">Scavland trailer</span></button></div>
+      <div class="vids"><button class="vthumb" data-yt="TvlRLE70NnY"><span class="cap">Scavland trailer</span></button><button class="vthumb" data-file="scavland-sound-feedback.mp4" data-poster="scavland-sound-feedback.jpg"><span class="cap">Player reactions to the sound</span></button></div>
     </article>
   </div>
 </section>
@@ -482,15 +482,16 @@ $$('.filters button').forEach(b=>b.addEventListener('click',()=>{
 }));
 
 /* ---------- lazy YouTube ---------- */
-$$('.vthumb').forEach(v=>{const id=v.dataset.yt;const img=document.createElement('img');img.loading='lazy';img.alt='';img.src=`https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
+$$('.vthumb').forEach(v=>{const id=v.dataset.yt;const img=document.createElement('img');img.loading='lazy';img.alt='';img.src=v.dataset.poster||`https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
   const pl=document.createElement('span');pl.className='play';v.prepend(img);v.appendChild(pl);v.setAttribute('aria-label','Play video'+(v.textContent.trim()?': '+v.textContent.trim():''));
-  v.addEventListener('click',()=>openVid(id))});
+  v.addEventListener('click',()=>v.dataset.file?openFile(v.dataset.file,v.dataset.poster):openVid(id))});
 const modal=$('#modal'),frame=$('#frame');let lastFocus;
 function openVid(id){
   // Opened from disk (file://) YouTube gets no referrer and refuses the embed (error 153): open on YouTube instead.
   if(location.protocol==='file:'){window.open(`https://www.youtube.com/watch?v=${id}`,'_blank','noopener');return}
   lastFocus=document.activeElement;if(ctx)ctx.suspend();
   frame.innerHTML=`<iframe src="https://www.youtube.com/embed/${id}?autoplay=1&rel=0&playsinline=1&origin=${encodeURIComponent(location.origin)}" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="Video"></iframe>`;modal.classList.add('open');$('#closeModal').focus()}
+function openFile(src,poster){lastFocus=document.activeElement;if(ctx)ctx.suspend();frame.innerHTML=`<video src="${src}" poster="${poster||''}" controls autoplay playsinline style="width:100%;height:100%;background:#000;display:block"></video>`;modal.classList.add('open');$('#closeModal').focus()}
 function closeVid(){modal.classList.remove('open');frame.innerHTML='';if(ctx)ctx.resume();lastFocus&&lastFocus.focus()}
 $('#closeModal').addEventListener('click',closeVid);modal.addEventListener('click',e=>{if(e.target===modal)closeVid()});addEventListener('keydown',e=>{if(e.key==='Escape'&&modal.classList.contains('open'))closeVid()});
 
