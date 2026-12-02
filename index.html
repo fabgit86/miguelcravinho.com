@@ -120,6 +120,15 @@ section{scroll-margin-top:80px}
 @media (max-width:1100px){.proj.poster{grid-template-columns:200px minmax(0,1fr)}.proj.poster .vids{grid-column:1/-1}}
 @media (max-width:620px){.proj.poster{grid-template-columns:1fr}.proj.poster .cover{max-width:240px}}
 
+/* award card with no video: panel | text */
+.proj.solo{grid-template-columns:minmax(0,340px) minmax(0,1fr);align-items:center}
+.proj.solo h3{margin-top:0}
+.awardcover{background:var(--ink);color:var(--paper);display:grid;place-items:center;text-align:center;padding:18px}
+.awardcover span{display:inline-block;background:#FF7A1A;color:var(--ink);font-weight:600;font-size:13px;padding:3px 12px;border-radius:99px;margin-bottom:12px}
+.awardcover strong{display:block;font-weight:800;font-size:clamp(24px,2.6vw,32px);letter-spacing:-.03em;line-height:1.05}
+.awardcover em{display:block;font-style:normal;font-size:14px;color:#cfcfcf;margin-top:8px}
+@media (max-width:920px){.proj.solo{grid-template-columns:1fr}}
+
 /* ---------- reels ---------- */
 .reels{padding:40px 0 100px}
 .reel-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
@@ -289,6 +298,16 @@ a.copy{text-decoration:none}
         <div class="links"><a class="btn" href="https://www.youtube.com/watch?v=shOiXNwqPS8" target="_blank" rel="noopener">Watch on YouTube</a></div>
       </div>
       <div class="vids"><button class="vthumb" data-yt="shOiXNwqPS8"><span class="cap">Trailer</span></button></div>
+    </article>
+
+    <article class="proj c-lilac solo" data-tags="film">
+      <div class="cover awardcover"><div><span>Winner</span><strong>Best Sound Design</strong><em>14th Underground Cinema Awards</em></div></div>
+      <div class="ptext">
+        <h3>Croí</h3>
+        <div class="meta"><span class="chip k">Sound Designer</span><span class="chip">Short film, 2022</span><span class="chip">Dir. Mícheál Fleming</span></div>
+        <p>A 16-minute short about two explorers from an ill-fated Antarctic expedition who take shelter before one last, impossible leg of their journey to safety. It premiered at the Galway Film Fleadh, and my sound design won Best Sound Design at the 14th Underground Cinema Awards.</p>
+        <div class="links"><a class="btn" href="https://www.imdb.com/title/tt20758418/" target="_blank" rel="noopener">See it on IMDb</a></div>
+      </div>
     </article>
 
     <h3 class="group">Games</h3>
