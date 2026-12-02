@@ -443,30 +443,26 @@ const st=$('#soundToggle');
 st.addEventListener('click',()=>{soundOn=!soundOn;st.setAttribute('aria-pressed',soundOn);st.querySelector('.lbl').textContent=soundOn?'Sound on':'Sound off';if(soundOn){ac();tone(ctx.currentTime,{f:523,peak:.2,dec:.15});tone(ctx.currentTime+.09,{f:784,peak:.2,dec:.25})}});
 
 /* ---------- name letters as pads ---------- */
-/* sparkle: bell arpeggio + glitter + shimmer echo. Moving right climbs, moving left falls,
-   and the base pitch arcs up to the middle of the name and back down. */
-const pent=[0,2,4,7,9];let lastIdx=-1,shim;
-function shimmerBus(){if(shim)return shim;const d=ctx.createDelay(1),fb=ctx.createGain(),hp=ctx.createBiquadFilter(),lp=ctx.createBiquadFilter(),wet=ctx.createGain();
-  d.delayTime.value=.14;fb.gain.value=.45;hp.type='highpass';hp.frequency.value=900;lp.type='lowpass';lp.frequency.value=5000;wet.gain.value=.35;
-  d.connect(hp);hp.connect(lp);lp.connect(fb);fb.connect(d);lp.connect(wet);wet.connect(master);
-  const soft=ctx.createBiquadFilter();soft.type='lowpass';soft.frequency.value=7000;soft.Q.value=.5;soft.connect(master);
-  shim=ctx.createGain();shim.connect(soft);shim.connect(d);return shim}
-// soft glassy bell: pure sine, a gently detuned twin for shimmer, a faint octave; slow-ish attack so it never clicks
-function bell(t,f,peak,bus){[[1,1],[1.004,.6],[2,.12]].forEach(([m,a])=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.value=f*m;o.connect(g);g.connect(bus);
-  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(peak*a,t+.018);g.gain.exponentialRampToValueAtTime(.0001,t+.9/m+.2);o.start(t);o.stop(t+1.2)})}
-function sparkle(i){ac();const bus=shimmerBus(),t=ctx.currentTime,n=Math.max(2,li);
-  const up=lastIdx<0||i>=lastIdx;lastIdx=i;
-  const base=Math.round(3+4*Math.sin(Math.PI*i/(n-1)));
-  for(let k=0;k<4;k++){const step=base+(up?k:-k),oct=Math.floor(step/5),deg=((step%5)+5)%5;bell(t+k*.06,880*Math.pow(2,oct+pent[deg]/12),.055-k*.008,bus)}
-  const nz=noise(),bp=ctx.createBiquadFilter(),g=ctx.createGain();bp.type='bandpass';bp.frequency.value=9000;bp.Q.value=.8;nz.connect(bp);bp.connect(g);g.connect(bus);
-  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.008,t+.04);g.gain.exponentialRampToValueAtTime(.0001,t+.35);nz.start(t,Math.random()*2);nz.stop(t+.4)}
+const pent=[0,2,4,7,9];
+/* soft wooden toy block: short rounded "tok", pentatonic, highs rolled off so nothing is sharp */
+let woodOut;
+function woodBus(){if(woodOut)return woodOut;const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2800;lp.Q.value=.4;lp.connect(master);woodOut=lp;return lp}
+function knock(i){ac();const bus=woodBus(),t=ctx.currentTime+.005,deg=i%10;
+  const f=392*Math.pow(2,(pent[deg%5]+12*Math.floor(deg/5))/12); // G4 up two octaves of the scale
+  // body: fundamental + two soft wooden overtones, each with a tiny pitch drop like a struck block
+  [[1,1,.16],[2.32,.22,.07],[4.1,.06,.035]].forEach(([m,amp,dec])=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';
+    o.frequency.setValueAtTime(f*m*1.03,t);o.frequency.exponentialRampToValueAtTime(f*m,t+.025);o.connect(g);g.connect(bus);
+    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.2*amp,t+.003);g.gain.exponentialRampToValueAtTime(.0001,t+dec);o.start(t);o.stop(t+dec+.05)});
+  // the soft "tap" of the mallet
+  const nz=noise(),bp=ctx.createBiquadFilter(),ng=ctx.createGain();bp.type='bandpass';bp.frequency.value=Math.min(2600,f*2.5);bp.Q.value=1.4;nz.connect(bp);bp.connect(ng);ng.connect(bus);
+  ng.gain.setValueAtTime(.0001,t);ng.gain.exponentialRampToValueAtTime(.035,t+.002);ng.gain.exponentialRampToValueAtTime(.0001,t+.02);nz.start(t,Math.random()*2);nz.stop(t+.04)}
 let li=0;
 $$('[data-split]').forEach(row=>{const txt=row.textContent;row.textContent='';[...txt].forEach(ch=>{const s=document.createElement('span');s.className='l';s.textContent=ch;s.dataset.i=li++;s.setAttribute('aria-hidden','true');row.appendChild(s)})});
 $$('.name .l').forEach(l=>{
   const hit=()=>{
     if(!reduce){l.style.transform=`translateY(${-14-Math.random()*16}px) rotate(${(Math.random()-.5)*14}deg)`;setTimeout(()=>l.style.transform='',160)}
     l.classList.add('hit');setTimeout(()=>l.classList.remove('hit'),350);
-    if(soundOn){sparkle(+l.dataset.i)}
+    if(soundOn){knock(+l.dataset.i)}
     kick=1;
   };
   l.addEventListener('pointerenter',hit);l.addEventListener('click',hit);
